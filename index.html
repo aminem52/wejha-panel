@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wejha poster">
+<meta name="theme-color" content="#0f766e">
+<title>Wejha poster</title>
+<style>
+:root{--ink:#1d2a2e;--mute:#5d6b70;--line:#e3e0d8;--bg:#f6f5f1;--card:#fff;--accent:#0f766e;--accent-d:#0b5a54;--accent-l:#e1f1ef;--bad:#b42318;--bad-l:#fdecea;--warn:#b54708;--warn-l:#fff4e5;--ok:#067647;--ok-l:#e6f5ec}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{max-width:720px;margin:0 auto;padding:0 14px calc(92px + env(safe-area-inset-bottom))}
+header{padding:calc(14px + env(safe-area-inset-top)) 2px 6px;display:flex;align-items:baseline;justify-content:space-between}
+header h1{font-size:20px;margin:0;letter-spacing:-.2px}
+header small{color:var(--mute);font-size:13px}
+h2{font-size:17px;margin:20px 2px 8px}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;background:var(--accent);color:#fff;min-height:46px;cursor:pointer}
+button:active{background:var(--accent-d)}
+button.sec{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+button.ghost{background:transparent;color:var(--accent);padding:8px 10px;min-height:38px}
+button.danger{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
+button.small{padding:7px 12px;min-height:36px;font-size:14px;border-radius:10px}
+button:disabled{opacity:.5}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input[type=text],input[type=password],textarea,select{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:150px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.banner{border-radius:14px;padding:13px 14px;margin:10px 0;font-weight:600}
+.banner small{display:block;font-weight:400;margin-top:2px}
+.banner.ok{background:var(--ok-l);color:var(--ok)}
+.banner.bad{background:var(--bad-l);color:var(--bad)}
+.banner.warn{background:var(--warn-l);color:var(--warn)}
+.banner.info{background:var(--accent-l);color:var(--accent-d)}
+.posts{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:560px){.posts{grid-template-columns:1fr 1fr}}
+.post .num{font-weight:700;color:var(--accent)}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin:8px 0}
+.thumbs .ph{flex:0 0 auto;height:170px;min-width:120px;max-width:100%;background:#eceae3;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.thumbs img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
+.thumbs .ph.empty{width:100%;color:var(--mute);font-size:14px}
+.cap{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--accent-l);color:var(--accent-d);margin-right:4px}
+.tag.warn{background:var(--warn-l);color:var(--warn)}
+.day{border-top:1px solid var(--line);padding:10px 0}
+.day:first-child{border-top:0}
+.day b{display:block;margin-bottom:6px}
+.slot{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slot span{width:48px;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.run{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.run:first-child{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:#9aa5a8}
+.dot.s{background:var(--ok)}.dot.f{background:var(--bad)}.dot.r{background:var(--warn)}
+a{color:var(--accent-d)}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;background:transparent;color:var(--mute);border-radius:10px;padding:8px 2px;min-height:50px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent)}
+.sheet-bg{position:fixed;inset:0;background:rgba(20,30,32,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:94vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.imgrow{display:flex;gap:10px;align-items:center;margin:8px 0}
+.imgrow .ph{width:84px;height:84px;background:#eceae3;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}
+.imgrow img{max-width:100%;max-height:100%;object-fit:contain}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));max-width:92%;background:#1d2a2e;color:#fff;padding:11px 16px;border-radius:12px;z-index:50;font-weight:600;font-size:15px}
+.toast.bad{background:var(--bad)}
+.busy{position:fixed;inset:0;background:rgba(246,245,241,.88);z-index:40;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-weight:600}
+details summary{cursor:pointer;font-weight:600;color:var(--accent-d);padding:6px 0}
+ol{padding-left:20px;margin:6px 0}
+li{margin:5px 0}
+code{background:#eceae3;padding:1px 6px;border-radius:6px;font-size:14px}
+[dir=auto]{unicode-bidi:plaintext}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(() => {
+'use strict';
+
+/* ---------- constants ---------- */
+const DAYS = [['sun','Sunday'],['mon','Monday'],['tue','Tuesday'],['wed','Wednesday'],['thu','Thursday'],['fri','Friday'],['sat','Saturday']];
+const FILE_DAY_ORDER = ['mon','tue','wed','thu','fri','sat','sun'];
+const SLOTS = ['14:00','17:00','20:00'];
+const BASE = window.__GH_BASE || 'https://api.github.com';
+const IMG_RE = /^(\d+)(?:[-_]\w+)?\.(jpe?g|png|gif)$/i;
+
+/* ---------- tiny helpers ---------- */
+const mem = {};
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return mem[k] || null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){ mem[k] = v; } },
+  del(k){ try { localStorage.removeItem(k); } catch(e){ delete mem[k]; } }
+};
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(props || {})){
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'selected') e[k] = v;
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat(Infinity)){
+    if (kid == null || kid === false) continue;
+    e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return e;
+}
+const icon = p => { const s = document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 24 24'); s.innerHTML = p; return s; };
+const ICONS = {
+  posts:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>',
+  schedule:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/>',
+  status:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.7a7 7 0 002-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/>'
+};
+function ago(iso){
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 90) return 'just now';
+  if (s < 5400) return Math.round(s / 60) + ' min ago';
+  if (s < 129600) return Math.round(s / 3600) + ' h ago';
+  return Math.round(s / 86400) + ' days ago';
+}
+const sortNum = (a,b) => a - b;
+const nameKey = n => n.toLowerCase().replace(/\./g, '\0');
+
+/* ---------- state ---------- */
+const S = {
+  tab: 'posts', repo: store.get('wp_repo') || '', token: store.get('wp_token') || '',
+  loaded: false, defaultBranch: 'main',
+  posts: {}, files: [], sched: {}, schedSaved: '',
+  runs: [], wfState: '', wfMissing: false,
+  busy: '', sheet: null, toastMsg: null, poll: null
+};
+
+/* ---------- GitHub API ---------- */
+class GhError extends Error { constructor(status, msg){ super(msg || ('HTTP ' + status)); this.status = status; } }
+async function gh(path, opt = {}){
+  let res;
+  try {
+    res = await fetch(BASE + path, {
+      method: opt.method || 'GET', cache: 'no-store',
+      headers: Object.assign({
+        'Authorization': 'Bearer ' + S.token,
+        'Accept': opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      }, opt.body ? {'Content-Type': 'application/json'} : {}),
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    });
+  } catch(e){ throw new GhError(0, 'No internet connection, or GitHub cannot be reached.'); }
+  if (!res.ok){
+    let msg = ''; try { msg = (await res.json()).message; } catch(e){}
+    throw new GhError(res.status, msg);
+  }
+  if (res.status === 204) return null;
+  return opt.raw ? res.blob() : res.json();
+}
+function friendly(e){
+  if (!(e instanceof GhError)) return e.message || String(e);
+  if (e.status === 0) return e.message;
+  if (e.status === 401) return 'GitHub rejected the token. It may have expired. Open Settings, tap Disconnect, and connect again with a new token.';
+  if (e.status === 403) return 'GitHub says no (' + (e.message || 'permission') + '). Check the token permissions: Contents and Actions must be Read and write.';
+  if (e.status === 404) return 'Not found. Check the repository name, and that the token covers this repository.';
+  if (e.status === 422 || e.status === 409) return 'GitHub could not save that (' + e.message + '). Tap refresh and try again.';
+  return e.message;
+}
+const RP = () => '/repos/' + S.repo;
+async function getSha(path){
+  try { const r = await gh(RP() + '/contents/' + encodeURI(path)); return Array.isArray(r) ? null : r.sha; }
+  catch(e){ if (e.status === 404) return null; throw e; }
+}
+async function putFile(path, b64, message){
+  const sha = await getSha(path);
+  return gh(RP() + '/contents/' + encodeURI(path), {method:'PUT', body: Object.assign({message, content: b64}, sha ? {sha} : {})});
+}
+async function deleteFile(path, message){
+  const sha = await getSha(path);
+  if (!sha) return;
+  return gh(RP() + '/contents/' + encodeURI(path), {method:'DELETE', body:{message, sha}});
+}
+function b64text(s){ const b = new TextEncoder().encode(s); let bin = ''; b.forEach(x => bin += String.fromCharCode(x)); return btoa(bin); }
+function b64file(f){ return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(new Error('Could not read the photo.')); r.readAsDataURL(f); }); }
+async function readText(path){
+  try { return await (await gh(RP() + '/contents/' + encodeURI(path), {raw:true})).text(); }
+  catch(e){ if (e.status === 404) return null; throw e; }
+}
+
+/* ---------- parsing / writing the job's files ---------- */
+function parseCaptions(text){
+  const out = {};
+  if (!text) return out;
+  const parts = text.split(/^===\s*(\d+)\s*===[ \t]*$/m);
+  for (let i = 1; i < parts.length - 1; i += 2){
+    const named = [], lines = [];
+    for (const line of parts[i + 1].trim().split('\n')){
+      const m = line.match(/^\s*images?\s*:\s*(.+)$/i);
+      if (m) m[1].split(',').map(x => x.trim()).filter(Boolean).forEach(x => named.push(x));
+      else lines.push(line);
+    }
+    out[Number(parts[i])] = {caption: lines.join('\n').trim(), named};
+  }
+  return out;
+}
+function cleanCaption(c){
+  return c.replace(/\r/g, '').split('\n')
+    .map(l => (/^\s*images?\s*:/i.test(l) || /^===\s*\d+\s*===\s*$/.test(l)) ? '\u200b' + l : l)
+    .join('\n').trim();
+}
+function serializeCaptions(){
+  return Object.keys(S.posts).map(Number).sort(sortNum).map(n => {
+    const p = S.posts[n];
+    return '=== ' + n + ' ===\n' + (p.named.length ? 'image: ' + p.named.join(', ') + '\n' : '') + cleanCaption(p.caption) + '\n\n';
+  }).join('');
+}
+function parseSchedule(text){
+  const s = {};
+  DAYS.forEach(([d]) => s[d] = ['', '', '']);
+  if (!text) return s;
+  for (const raw of text.split('\n')){
+    const line = raw.split('#')[0].trim();
+    if (!line || !line.includes(':')) continue;
+    const [d, rest] = line.split(':');
+    const key = d.trim().toLowerCase().slice(0, 3);
+    if (!s[key]) continue;
+    const ids = rest.replace(/,/g, ' ').split(/\s+/).filter(Boolean).map(Number);
+    s[key] = SLOTS.map((_, i) => Number.isFinite(ids[i]) ? ids[i] : '');
+  }
+  return s;
+}
+function serializeSchedule(){
+  return '# Weekly plan, written by the Wejha poster page.\n# Three post numbers per day = the 14:00, 17:00 and 20:00 slots (Riyadh time).\n' +
+    FILE_DAY_ORDER.map(d => d + ': ' + S.sched[d].join(' ')).join('\n') + '\n';
+}
+
+/* ---------- loading ---------- */
+async function loadAll(){
+  const info = await gh(RP());
+  S.defaultBranch = info.default_branch || 'main';
+  let list = [];
+  try { list = await gh(RP() + '/contents/posts'); } catch(e){ if (e.status !== 404) throw e; }
+  S.files = Array.isArray(list) ? list.filter(f => f.type === 'file') : [];
+  const [cap, sch] = await Promise.all([readText('posts/captions.txt'), readText('schedule.txt')]);
+  const parsed = parseCaptions(cap);
+  const posts = {};
+  const have = new Set(S.files.map(f => f.name));
+  for (const n of Object.keys(parsed)) posts[n] = {caption: parsed[n].caption, named: parsed[n].named.filter(x => have.has(x)), images: []};
+  for (const f of S.files){
+    const m = f.name.match(IMG_RE);
+    if (m){ const n = Number(m[1]); posts[n] = posts[n] || {caption: '', named: [], images: []}; posts[n].images.push(f); }
+  }
+  for (const n of Object.keys(posts)){
+    const p = posts[n];
+    for (const nm of p.named){ const f = S.files.find(x => x.name === nm); if (f && !p.images.includes(f)) p.images.push(f); }
+    p.images.sort((a, b) => nameKey(a.name) < nameKey(b.name) ? -1 : 1);
+  }
+  S.posts = posts;
+  S.sched = parseSchedule(sch);
+  S.schedSaved = serializeSchedule();
+  S.loaded = true;
+}
+async function loadRuns(){
+  S.wfMissing = false;
+  try {
+    const wf = await gh(RP() + '/actions/workflows/post.yml');
+    S.wfState = wf.state;
+    S.runs = (await gh(RP() + '/actions/workflows/post.yml/runs?per_page=8')).workflow_runs || [];
+  } catch(e){
+    if (e.status === 404){ S.wfMissing = true; S.runs = []; } else throw e;
+  }
+}
+
+/* ---------- image thumbnails (loaded privately through the token) ---------- */
+const blobCache = new Map();
+let queue = [], active = 0;
+function loadBlob(f){
+  if (blobCache.has(f.sha)) return blobCache.get(f.sha);
+  const p = new Promise((ok, no) => { queue.push({f, ok, no}); pump(); });
+  blobCache.set(f.sha, p);
+  p.catch(() => blobCache.delete(f.sha));
+  return p;
+}
+function pump(){
+  while (active < 3 && queue.length){
+    const {f, ok, no} = queue.shift(); active++;
+    gh(RP() + '/contents/' + encodeURI('posts/' + f.name), {raw:true})
+      .then(b => ok(URL.createObjectURL(b))).catch(no).finally(() => { active--; pump(); });
+  }
+}
+function thumb(f){
+  const img = h('img', {alt: f.name});
+  const box = h('div', {class: 'ph'}, img);
+  loadBlob(f).then(u => img.src = u).catch(() => { box.textContent = 'photo not available'; });
+  return box;
+}
+
+/* ---------- UI plumbing ---------- */
+function toast(msg, bad){
+  S.toastMsg = {msg, bad}; render();
+  clearTimeout(toast.t); toast.t = setTimeout(() => { S.toastMsg = null; render(); }, bad ? 6000 : 2600);
+}
+async function work(msg, fn){
+  S.busy = msg; render();
+  try { return await fn(); }
+  catch(e){ console.error(e); toast(friendly(e), true); }
+  finally { S.busy = ''; render(); }
+}
+const usedIn = n => { let c = 0; for (const [d] of DAYS) S.sched[d].forEach(x => { if (Number(x) === Number(n)) c++; }); return c; };
+const postNums = () => Object.keys(S.posts).map(Number).sort(sortNum);
+
+/* ---------- screens ---------- */
+function connectScreen(){
+  const repo = h('input', {type:'text', value:S.repo, placeholder:'your-github-name/wejha-poster', autocapitalize:'off', autocorrect:'off'});
+  const tok = h('input', {type:'password', placeholder:'github_pat_...', autocapitalize:'off', autocorrect:'off'});
+  return h('div', {},
+    h('header', {}, h('h1', {}, 'Wejha poster'), h('small', {}, 'control panel')),
+    h('div', {class:'card'},
+      h('p', {}, 'Connect this page to your GitHub repository. The token stays on this device only.'),
+      h('label', {}, 'Repository'), repo,
+      h('label', {}, 'Access token'), tok,
+      h('div', {style:'margin-top:14px'}, h('button', {onclick: async () => {
+        S.repo = repo.value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''); S.token = tok.value.trim();
+        if (!/^[\w.-]+\/[\w.-]+$/.test(S.repo) || !S.token){ toast('Fill in both fields.', true); return; }
+        await work('Connecting...', async () => {
+          await loadAll(); await loadRuns();
+          store.set('wp_repo', S.repo); store.set('wp_token', S.token);
+        });
+        if (!S.loaded){ S.token = ''; }
+        render();
+      }}, 'Connect'))
+    ),
+    h('details', {class:'card'},
+      h('summary', {}, 'How do I get a token?'),
+      h('ol', {},
+        h('li', {}, 'On github.com open your profile picture, then Settings, then Developer settings, then Personal access tokens, then Fine-grained tokens, then Generate new token.'),
+        h('li', {}, 'Name it "Wejha panel". Set the expiry to the longest option.'),
+        h('li', {}, 'Repository access: choose Only select repositories and pick wejha-poster.'),
+        h('li', {}, 'Permissions, Repository: set Contents to Read and write, and Actions to Read and write. Metadata Read-only is added automatically.'),
+        h('li', {}, 'Tap Generate token, copy it, and paste it above.')),
+      h('p', {class:'mute'}, 'If this token ever expires, only this page stops working. The daily posting job keeps running.'))
+  );
+}
+
+/* --- Posts --- */
+function postsScreen(){
+  const nums = postNums();
+  const box = h('div', {});
+  box.append(h('div', {class:'row', style:'margin:12px 0 4px'},
+    h('div', {class:'grow'}, h('b', {}, nums.length + ' posts'), h('div', {class:'mute'}, 'Photos are sent to Facebook exactly as you upload them.')),
+    h('button', {onclick: () => openEditor(null)}, '+ New post')));
+  if (!nums.length) box.append(h('div', {class:'card mute'}, 'No posts yet. Tap New post to add your first photo with its caption.'));
+  const grid = h('div', {class:'posts'});
+  for (const n of nums){
+    const p = S.posts[n], used = usedIn(n);
+    grid.append(h('div', {class:'card post'},
+      h('div', {class:'row'}, h('span', {class:'num grow'}, 'Post ' + n),
+        used ? h('span', {class:'tag'}, used + '× a week') : h('span', {class:'tag warn'}, 'not scheduled'),
+        !p.images.length && h('span', {class:'tag warn'}, 'no photo')),
+      h('div', {class:'thumbs'}, p.images.length ? p.images.map(thumb) : h('div', {class:'ph empty'}, 'Text only')),
+      h('div', {class:'cap', dir:'auto'}, p.caption || '(no caption)'),
+      h('div', {class:'row', style:'margin-top:10px'}, h('button', {class:'sec small', onclick: () => openEditor(n)}, 'Edit'))
+    ));
+  }
+  box.append(grid);
+  return box;
+}
+
+function openEditor(n){
+  const isNew = n == null;
+  const num = isNew ? (postNums().pop() || 0) + 1 : n;
+  const cur = isNew ? {caption:'', images:[], named:[]} : S.posts[n];
+  const ed = {num, isNew, caption: cur.caption, remove: new Set(), add: []};
+  S.sheet = () => editorSheet(ed);
+  render();
+}
+function editorSheet(ed){
+  const cur = ed.isNew ? {images:[]} : S.posts[ed.num];
+  const cap = h('textarea', {dir:'auto', value:ed.caption, placeholder:'Write the caption exactly as it should appear on Facebook'});
+  cap.addEventListener('input', () => ed.caption = cap.value);
+  const list = h('div', {});
+  const redraw = () => {
+    list.replaceChildren();
+    for (const f of cur.images){
+      const gone = ed.remove.has(f.name);
+      list.append(h('div', {class:'imgrow', style: gone ? 'opacity:.45' : ''}, thumb(f), h('div', {class:'grow mute'}, f.name),
+        h('button', {class: gone ? 'ghost' : 'danger small', onclick: () => { gone ? ed.remove.delete(f.name) : ed.remove.add(f.name); redraw(); }}, gone ? 'Undo' : 'Remove')));
+    }
+    ed.add.forEach((file, i) => {
+      const url = URL.createObjectURL(file);
+      list.append(h('div', {class:'imgrow'}, h('div', {class:'ph'}, h('img', {src:url})), h('div', {class:'grow mute'}, 'New: ' + file.name),
+        h('button', {class:'danger small', onclick: () => { ed.add.splice(i, 1); redraw(); }}, 'Remove')));
+    });
+    if (!list.children.length) list.append(h('p', {class:'mute'}, 'No photo. The post will be text only.'));
+  };
+  redraw();
+  const pick = h('input', {type:'file', accept:'image/jpeg,image/png', multiple:true, style:'display:none'});
+  pick.addEventListener('change', () => {
+    for (const f of pick.files){
+      if (!extOf(f)){ toast('Only JPG or PNG photos work. "' + f.name + '" was skipped.', true); continue; }
+      ed.add.push(f);
+    }
+    pick.value = ''; redraw();
+  });
+  return h('div', {class:'sheet-bg', onclick: e => { if (e.target === e.currentTarget) closeSheet(); }},
+    h('div', {class:'sheet'},
+      h('h3', {}, ed.isNew ? 'New post ' + ed.num : 'Edit post ' + ed.num),
+      h('label', {}, 'Photos'), list,
+      h('button', {class:'sec small', onclick: () => pick.click()}, '+ Add photo'), pick,
+      h('p', {class:'mute'}, 'Tip: one photo per post keeps it from being cut into a grid on Facebook.'),
+      h('label', {}, 'Caption'), cap,
+      h('div', {class:'row', style:'margin-top:16px'},
+        h('button', {class:'grow', onclick: () => savePost(ed)}, 'Save'),
+        h('button', {class:'sec', onclick: closeSheet}, 'Cancel')),
+      !ed.isNew && h('div', {style:'margin-top:16px'}, h('button', {class:'danger small', onclick: () => deletePost(ed.num)}, 'Delete this post'))
+    ));
+}
+const closeSheet = () => { S.sheet = null; render(); };
+function extOf(f){
+  if (f.type === 'image/png') return 'png';
+  if (f.type === 'image/jpeg') return 'jpg';
+  const m = f.name.toLowerCase().match(/\.(jpe?g|png)$/);
+  return m ? (m[1] === 'png' ? 'png' : 'jpg') : null;
+}
+async function savePost(ed){
+  if (!ed.caption.trim() && !ed.add.length && !(S.posts[ed.num] && S.posts[ed.num].images.length > ed.remove.size)){
+    toast('Add a photo or a caption first.', true); return;
+  }
+  await work('Saving post ' + ed.num + '...', async () => {
+    const p = S.posts[ed.num] || {caption:'', named:[], images:[]};
+    // 1) remove first, so a new photo can safely reuse the freed name
+    for (const name of ed.remove) await deleteFile('posts/' + name, 'Remove photo of post ' + ed.num);
+    // 2) add new photos: first one is "N.jpg", the rest "N-2.jpg", "N-3.jpg"...
+    const stems = new Set(p.images.filter(f => !ed.remove.has(f.name)).map(f => f.name.toLowerCase().replace(/\.\w+$/, '')));
+    let k = 1;
+    for (const file of ed.add){
+      const ext = extOf(file);
+      let name;
+      if (!stems.has(String(ed.num))) name = ed.num + '.' + ext;
+      else { do { k++; } while (stems.has(ed.num + '-' + k)); name = ed.num + '-' + k + '.' + ext; }
+      stems.add(name.replace(/\.\w+$/, ''));
+      await putFile('posts/' + name, await b64file(file), 'Add photo for post ' + ed.num);
+    }
+    const named = (p.named || []).filter(x => !ed.remove.has(x));
+    S.posts[ed.num] = {caption: ed.caption, named, images: []};
+    await putFile('posts/captions.txt', b64text(serializeCaptions()), 'Update captions');
+    await loadAll();
+    S.sheet = null;
+    toast('Post ' + ed.num + ' saved.');
+  });
+}
+async function deletePost(n){
+  if (usedIn(n)){ toast('Post ' + n + ' is in the weekly schedule. Replace it there first.', true); return; }
+  if (!confirm('Delete post ' + n + ' and its photos? This cannot be undone.')) return;
+  await work('Deleting post ' + n + '...', async () => {
+    for (const f of S.posts[n].images) await deleteFile('posts/' + f.name, 'Delete post ' + n);
+    delete S.posts[n];
+    await putFile('posts/captions.txt', b64text(serializeCaptions()), 'Delete post ' + n);
+    await loadAll();
+    S.sheet = null; toast('Post ' + n + ' deleted.');
+  });
+}
+
+/* --- Schedule --- */
+function scheduleScreen(){
+  const nums = postNums();
+  const dirty = serializeSchedule() !== S.schedSaved;
+  const box = h('div', {});
+  box.append(h('div', {class:'row', style:'margin:12px 0 4px'},
+    h('div', {class:'grow'}, h('b', {}, 'Weekly plan'), h('div', {class:'mute'}, 'Repeats every week. Times are Riyadh time.')),
+    h('button', {class:'sec small', onclick: autoFill, disabled: !nums.length}, 'Auto-fill')));
+  if (!nums.length){ box.append(h('div', {class:'card mute'}, 'Add your posts first, then arrange them here.')); return box; }
+  const card = h('div', {class:'card'});
+  for (const [d, label] of DAYS){
+    const dup = S.sched[d].filter(x => x !== '').some((x, i, a) => a.indexOf(x) !== i);
+    const day = h('div', {class:'day'}, h('b', {}, label, dup && h('span', {class:'tag warn', style:'margin-left:8px'}, 'same post twice')));
+    SLOTS.forEach((time, i) => {
+      const sel = h('select', {}, h('option', {value:''}, 'Choose a post...'),
+        nums.map(n => h('option', {value:String(n), selected: Number(S.sched[d][i]) === n}, '#' + n + '  \u2068' + (S.posts[n].caption.replace(/\s+/g, ' ').slice(0, 22) || '(photo only)') + '\u2069')));
+      sel.setAttribute('dir', 'ltr');
+      sel.value = S.sched[d][i] === '' ? '' : String(S.sched[d][i]);
+      sel.addEventListener('change', () => { S.sched[d][i] = sel.value === '' ? '' : Number(sel.value); render(); });
+      day.append(h('div', {class:'slot'}, h('span', {}, time), h('div', {class:'grow'}, sel)));
+    });
+    card.append(day);
+  }
+  box.append(card);
+  const unused = nums.filter(n => !usedIn(n));
+  if (unused.length) box.append(h('div', {class:'banner warn'}, 'Not used yet: post ' + unused.join(', ') + '.'));
+  const incomplete = DAYS.some(([d]) => S.sched[d].some(x => x === ''));
+  box.append(h('button', {style:'width:100%', disabled: !dirty || incomplete, onclick: saveSchedule}, incomplete ? 'Fill every slot to save' : (dirty ? 'Save weekly plan' : 'Saved')));
+  box.append(h('div', {class:'banner info', style:'margin-top:14px'}, 'When changes take effect',
+    h('small', {}, 'The job keeps the next 4 weeks queued on Facebook. A new plan applies to days that are not queued yet. Posts already queued keep their old content unless you delete them in Meta Business Suite.')));
+  return box;
+}
+function autoFill(){
+  const nums = postNums(); let i = 0;
+  for (const [d] of DAYS) S.sched[d] = SLOTS.map(() => nums[i++ % nums.length]);
+  render();
+}
+async function saveSchedule(){
+  await work('Saving the weekly plan...', async () => {
+    await putFile('schedule.txt', b64text(serializeSchedule()), 'Update weekly plan');
+    S.schedSaved = serializeSchedule();
+    toast('Weekly plan saved.');
+  });
+}
+
+/* --- Status --- */
+function statusScreen(){
+  const box = h('div', {});
+  if (S.wfMissing){
+    box.append(h('div', {class:'banner bad'}, 'The posting job is not set up yet', h('small', {}, 'The file .github/workflows/post.yml was not found in this repository.')));
+    box.append(h('button', {class:'sec', onclick: refreshRuns}, 'Check again'));
+    return box;
+  }
+  const last = S.runs[0];
+  let b;
+  if (S.wfState && S.wfState !== 'active') b = h('div', {class:'banner warn'}, 'Posting is paused', h('small', {}, 'Nothing new will be queued until you resume.'));
+  else if (!last) b = h('div', {class:'banner info'}, 'No runs yet', h('small', {}, 'Tap Run now to queue your first posts.'));
+  else if (last.status !== 'completed') b = h('div', {class:'banner info'}, 'Running now...', h('small', {}, 'Started ' + ago(last.created_at) + '.'));
+  else if (last.conclusion === 'success'){
+    const hrs = (Date.now() - new Date(last.updated_at)) / 36e5;
+    b = hrs > 40 ? h('div', {class:'banner warn'}, 'No run for over a day', h('small', {}, 'GitHub can be late. Tap Run now to be safe.'))
+                 : h('div', {class:'banner ok'}, 'Running normally', h('small', {}, 'Last run finished ' + ago(last.updated_at) + '.'));
+  } else b = h('div', {class:'banner bad'}, 'The last run failed', h('small', {}, ago(last.updated_at) + '. Tap Run now. If it fails again, open its log below, or check the Facebook token under Settings.'));
+  box.append(b);
+  box.append(h('div', {class:'row wrap', style:'margin:6px 0'},
+    h('button', {class:'grow', onclick: runNow}, 'Run now'),
+    h('button', {class:'sec', onclick: toggleWf}, S.wfState === 'active' ? 'Pause' : 'Resume'),
+    h('button', {class:'ghost', onclick: refreshRuns}, 'Refresh')));
+  box.append(h('h2', {}, 'Recent runs'));
+  const card = h('div', {class:'card'});
+  if (!S.runs.length) card.append(h('div', {class:'mute'}, 'Nothing yet.'));
+  for (const r of S.runs){
+    const state = r.status !== 'completed' ? ['r', 'Running'] : r.conclusion === 'success' ? ['s', 'Succeeded'] : r.conclusion === 'cancelled' ? ['', 'Cancelled'] : ['f', 'Failed'];
+    card.append(h('div', {class:'run'}, h('span', {class:'dot ' + state[0]}),
+      h('div', {class:'grow'}, h('b', {}, state[1]), h('div', {class:'mute'}, ago(r.created_at) + ' · ' + (r.event === 'schedule' ? 'automatic' : 'by hand'))),
+      h('a', {href:r.html_url, target:'_blank', rel:'noopener'}, 'Log')));
+  }
+  box.append(card);
+  return box;
+}
+async function refreshRuns(){ await work('Refreshing...', loadRuns); }
+async function runNow(){
+  await work('Starting the job...', async () => {
+    await gh(RP() + '/actions/workflows/post.yml/dispatches', {method:'POST', body:{ref: S.defaultBranch}});
+  });
+  toast('Started. This takes a minute or two.');
+  startPoll();
+}
+function startPoll(){
+  clearInterval(S.poll); let n = 0;
+  S.poll = setInterval(async () => {
+    n++;
+    try { await loadRuns(); } catch(e){}
+    if (S.tab === 'status') render();
+    if (n > 30 || (S.runs[0] && S.runs[0].status === 'completed' && n > 2)) clearInterval(S.poll);
+  }, 5000);
+}
+async function toggleWf(){
+  const on = S.wfState === 'active';
+  if (on && !confirm('Pause posting? New posts will stop being queued until you resume.')) return;
+  await work(on ? 'Pausing...' : 'Resuming...', async () => {
+    await gh(RP() + '/actions/workflows/post.yml/' + (on ? 'disable' : 'enable'), {method:'PUT'});
+    await loadRuns();
+  });
+}
+
+/* --- Settings --- */
+function settingsScreen(){
+  const short = h('textarea', {placeholder:'Paste the short token from Graph API Explorer', style:'min-height:90px', autocapitalize:'off'});
+  const secretsUrl = 'https://github.com/' + S.repo + '/settings/secrets/actions';
+  return h('div', {},
+    h('h2', {}, 'Renew the Facebook token'),
+    h('div', {class:'card'},
+      h('p', {class:'mute'}, 'Only needed if runs start failing with a token error.'),
+      h('ol', {},
+        h('li', {}, 'In Graph API Explorer, make a new user token with your Page selected, and copy it.'),
+        h('li', {}, 'Paste it below and tap Create Page token.'),
+        h('li', {}, 'Open the result, copy the PAGE TOKEN into the secret FB_PAGE_TOKEN, then delete that run.')),
+      short,
+      h('div', {class:'row wrap', style:'margin-top:10px'},
+        h('button', {class:'small', onclick: async () => {
+          if (short.value.trim().length < 20){ toast('Paste the token first.', true); return; }
+          await work('Starting...', () => gh(RP() + '/actions/workflows/get-token.yml/dispatches', {method:'POST', body:{ref:S.defaultBranch, inputs:{user_token: short.value.trim()}}}));
+          short.value = ''; toast('Started. Open the result in about a minute.');
+        }}, 'Create Page token'),
+        h('a', {class:'btn small', style:'text-decoration:none;background:#fff;color:var(--accent);border:1.5px solid var(--accent);display:inline-flex;align-items:center', href:'https://github.com/' + S.repo + '/actions/workflows/get-token.yml', target:'_blank', rel:'noopener'}, 'Open result'),
+        h('a', {class:'btn small', style:'text-decoration:none;background:#fff;color:var(--accent);border:1.5px solid var(--accent);display:inline-flex;align-items:center', href:secretsUrl, target:'_blank', rel:'noopener'}, 'Open secrets'))),
+    h('h2', {}, 'Connection'),
+    h('div', {class:'card'},
+      h('div', {}, h('b', {}, 'Repository'), h('div', {class:'mute'}, S.repo)),
+      h('div', {class:'row wrap', style:'margin-top:12px'},
+        h('button', {class:'sec small', onclick: () => work('Reloading...', async () => { await loadAll(); await loadRuns(); toast('Up to date.'); })}, 'Reload everything'),
+        h('button', {class:'danger small', onclick: () => {
+          if (!confirm('Disconnect this device? Your posts and schedule stay safe on GitHub.')) return;
+          store.del('wp_token'); S.token = ''; S.loaded = false; render();
+        }}, 'Disconnect'))),
+    h('p', {class:'mute', style:'margin-top:18px'}, 'The posting job itself runs on GitHub every morning at 06:17 Riyadh time and does not need this page. Use this page to change posts, change the plan, or restart the job.')
+  );
+}
+
+/* ---------- main render ---------- */
+function render(){
+  const app = document.getElementById('app');
+  const keepScroll = window.scrollY;
+  app.replaceChildren();
+  if (!S.token || !S.loaded){
+    app.append(connectScreen());
+  } else {
+    app.append(h('header', {}, h('h1', {}, 'Wejha poster'), h('small', {}, S.repo.split('/')[1])));
+    app.append({posts: postsScreen, schedule: scheduleScreen, status: statusScreen, settings: settingsScreen}[S.tab]());
+    const tabs = [['posts','Posts'],['schedule','Schedule'],['status','Status'],['settings','Settings']];
+    app.append(h('nav', {}, tabs.map(([k, t]) => h('button', {class: S.tab === k ? 'on' : '', onclick: () => switchTab(k)}, icon(ICONS[k]), t))));
+  }
+  if (S.sheet) app.append(S.sheet());
+  if (S.busy) app.append(h('div', {class:'busy'}, S.busy));
+  if (S.toastMsg) app.append(h('div', {class:'toast' + (S.toastMsg.bad ? ' bad' : '')}, S.toastMsg.msg));
+  window.scrollTo(0, keepScroll);
+}
+async function switchTab(k){
+  S.tab = k; render(); window.scrollTo(0, 0);
+  if (k === 'status') { try { await loadRuns(); render(); } catch(e){ toast(friendly(e), true); } }
+}
+
+/* ---------- start ---------- */
+(async () => {
+  if (S.token && S.repo){
+    S.busy = 'Loading...'; render();
+    try { await loadAll(); await loadRuns(); }
+    catch(e){ console.error(e); S.loaded = false; toast(friendly(e), true); }
+    S.busy = '';
+  }
+  render();
+})();
+})();
+</script>
+</body>
+</html>
