@@ -49,6 +49,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-c
 .cap{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--accent-l);color:var(--accent-d);margin-right:4px}
 .tag.warn{background:var(--warn-l);color:var(--warn)}
+.tag.man{background:#fdebd7;color:#9a4b08}
 .day{border-top:1px solid var(--line);padding:10px 0}
 .day:first-child{border-top:0}
 .day b{display:block;margin-bottom:6px}
@@ -69,7 +70,7 @@ nav button.on{color:var(--accent)}
 .imgrow{display:flex;gap:10px;align-items:center;margin:8px 0}
 .imgrow .ph{width:84px;height:84px;background:#eceae3;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}
 .imgrow img{max-width:100%;max-height:100%;object-fit:contain}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));max-width:92%;background:#1d2a2e;color:#fff;padding:11px 16px;border-radius:12px;z-index:50;font-weight:600;font-size:15px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));width:max-content;max-width:92%;background:#1d2a2e;color:#fff;padding:11px 16px;border-radius:12px;z-index:50;font-weight:600;font-size:15px}
 .toast.bad{background:var(--bad)}
 .busy{position:fixed;inset:0;background:rgba(246,245,241,.88);z-index:40;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-weight:600}
 details summary{cursor:pointer;font-weight:600;color:var(--accent-d);padding:6px 0}
@@ -77,6 +78,40 @@ ol{padding-left:20px;margin:6px 0}
 li{margin:5px 0}
 code{background:#eceae3;padding:1px 6px;border-radius:6px;font-size:14px}
 [dir=auto]{unicode-bidi:plaintext}
+button.dng{background:var(--bad)}
+button.dng:active{background:#8f1c12}
+.seg{display:flex;gap:6px;margin:4px 0 8px}
+.seg button{flex:1;background:#fff;color:var(--ink);border:1.5px solid var(--line);font-weight:600;min-height:44px;padding:8px 6px;font-size:15px}
+.seg button.on{background:var(--accent-l);border-color:var(--accent);color:var(--accent-d)}
+input[type=date]{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:46px}
+.mnav{display:flex;align-items:center;gap:6px;margin:12px 0 6px}
+.mnav b{flex:1;text-align:center;font-size:17px}
+.mnav button{min-width:46px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dow{text-align:center;font-size:12px;font-weight:600;color:var(--mute);padding:2px 0}
+.cal .cell{min-height:58px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:4px 3px 3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:var(--ink);font-weight:600;font-size:14px;position:relative}
+.cal .cell.out{background:transparent;border-color:transparent}
+.cal .cell.today{border-color:var(--accent);background:var(--accent-l)}
+.cal .cell.open{outline:2.5px solid var(--accent-d);outline-offset:-1px}
+.cal .cell.has{background:#fbfaf6}
+.cal .cell.today.has{background:var(--accent-l)}
+.cal .cell .chips{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
+.chip{font-size:11px;font-weight:700;line-height:1;padding:3px 5px;border-radius:99px;color:#fff;background:var(--accent);min-width:18px;text-align:center}
+.chip.man{background:#c2610c}
+.cal .cell .tick{position:absolute;top:2px;right:3px;width:14px;height:14px;border-radius:50%;background:var(--bad);color:#fff;font-size:10px;line-height:14px;text-align:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:8px 2px;font-size:13px;color:var(--mute);align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-right:5px;vertical-align:-1px}
+.legend i.man{background:#c2610c}
+.prow{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.prow .pbox{width:26px;height:26px;border-radius:8px;border:2px solid #b9c2c4;flex:0 0 auto;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;background:#fff}
+.prow.sel .pbox{background:var(--accent);border-color:var(--accent)}
+.prow .ptime{font-weight:700;font-variant-numeric:tabular-nums}
+.prow img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:0 0 auto;background:#eceae3}
+.prow .ptxt{font-size:14px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.selbar{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:700px;margin:0 auto;background:#1d2a2e;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.selbar b{flex:1}
+.selbar button.ghost{color:#fff}
 </style>
 </head>
 <body>
@@ -118,7 +153,8 @@ function h(tag, props, ...kids){
 const icon = p => { const s = document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 24 24'); s.innerHTML = p; return s; };
 const ICONS = {
   posts:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>',
-  schedule:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/>',
+  schedule:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  calendar:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/>',
   status:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.7a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.7a7 7 0 002-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/>'
 };
@@ -138,6 +174,8 @@ const S = {
   loaded: false, defaultBranch: 'main',
   posts: {}, files: [], sched: {}, schedSaved: '',
   runs: [], wfState: '', wfMissing: false,
+  route: {startMode:'asap', start:'', endMode:'never', end:''}, routeSaved: '',
+  cal: {data:null, month:null, day:null, sel:new Set(), syncing:false, msg:'', error:'', opened:false},
   busy: '', sheet: null, toastMsg: null, poll: null
 };
 
@@ -188,10 +226,17 @@ async function deleteFile(path, message){
 }
 function b64text(s){ const b = new TextEncoder().encode(s); let bin = ''; b.forEach(x => bin += String.fromCharCode(x)); return btoa(bin); }
 function b64file(f){ return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(new Error('Could not read the photo.')); r.readAsDataURL(f); }); }
-async function readText(path){
-  try { return await (await gh(RP() + '/contents/' + encodeURI(path), {raw:true})).text(); }
+async function readText(path, ref){
+  try { return await (await gh(RP() + '/contents/' + encodeURI(path) + (ref ? '?ref=' + encodeURIComponent(ref) : ''), {raw:true})).text(); }
   catch(e){ if (e.status === 404) return null; throw e; }
 }
+async function putFileOn(path, b64, message, branch){
+  let sha = null;
+  try { const r = await gh(RP() + '/contents/' + encodeURI(path) + '?ref=' + encodeURIComponent(branch)); sha = Array.isArray(r) ? null : r.sha; }
+  catch(e){ if (e.status !== 404) throw e; }
+  return gh(RP() + '/contents/' + encodeURI(path), {method:'PUT', body: Object.assign({message, content: b64, branch}, sha ? {sha} : {})});
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- parsing / writing the job's files ---------- */
 function parseCaptions(text){
@@ -247,7 +292,7 @@ async function loadAll(){
   let list = [];
   try { list = await gh(RP() + '/contents/posts'); } catch(e){ if (e.status !== 404) throw e; }
   S.files = Array.isArray(list) ? list.filter(f => f.type === 'file') : [];
-  const [cap, sch] = await Promise.all([readText('posts/captions.txt'), readText('schedule.txt')]);
+  const [cap, sch, sd, ed] = await Promise.all([readText('posts/captions.txt'), readText('schedule.txt'), readText('start_date.txt'), readText('end_date.txt')]);
   const parsed = parseCaptions(cap);
   const posts = {};
   const have = new Set(S.files.map(f => f.name));
@@ -264,6 +309,11 @@ async function loadAll(){
   S.posts = posts;
   S.sched = parseSchedule(sch);
   S.schedSaved = serializeSchedule();
+  const dv = t => (t || '').split('#')[0].trim();
+  const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const sv = dv(sd), ev = dv(ed);
+  S.route = {startMode: isDate(sv) ? 'day' : 'asap', start: isDate(sv) ? sv : '', endMode: isDate(ev) ? 'day' : 'never', end: isDate(ev) ? ev : ''};
+  S.routeSaved = JSON.stringify(routeVals());
   S.loaded = true;
 }
 async function loadRuns(){
@@ -472,6 +522,7 @@ function scheduleScreen(){
   const nums = postNums();
   const dirty = serializeSchedule() !== S.schedSaved;
   const box = h('div', {});
+  box.append(routeCard());
   box.append(h('div', {class:'row', style:'margin:12px 0 4px'},
     h('div', {class:'grow'}, h('b', {}, 'Weekly plan'), h('div', {class:'mute'}, 'Repeats every week. Times are Riyadh time.')),
     h('button', {class:'sec small', onclick: autoFill, disabled: !nums.length}, 'Auto-fill')));
@@ -496,7 +547,7 @@ function scheduleScreen(){
   const incomplete = DAYS.some(([d]) => S.sched[d].some(x => x === ''));
   box.append(h('button', {style:'width:100%', disabled: !dirty || incomplete, onclick: saveSchedule}, incomplete ? 'Fill every slot to save' : (dirty ? 'Save weekly plan' : 'Saved')));
   box.append(h('div', {class:'banner info', style:'margin-top:14px'}, 'When changes take effect',
-    h('small', {}, 'The job keeps the next 4 weeks queued on Facebook. A new plan applies to days that are not queued yet. Posts already queued keep their old content unless you delete them in Meta Business Suite.')));
+    h('small', {}, 'The job keeps the next 4 weeks queued on Facebook. A new plan applies to days that are not queued yet. Posts already queued keep their old content unless you delete them in the Calendar tab.')));
   return box;
 }
 function autoFill(){
@@ -510,6 +561,230 @@ async function saveSchedule(){
     S.schedSaved = serializeSchedule();
     toast('Weekly plan saved.');
   });
+}
+
+
+/* --- Run dates (start and end of the posting route) --- */
+const OFF = 3 * 3600;                                  // Riyadh = UTC+3
+const pad2 = n => String(n).padStart(2, '0');
+const lt = t => new Date((t + OFF) * 1000);            // read with the getUTC* methods
+const dkey = d => d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+const todayKey = () => dkey(lt(Date.now() / 1000));
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function niceDay(key){
+  const [y, m, d] = key.split('-').map(Number), dt = new Date(Date.UTC(y, m - 1, d));
+  return WD[dt.getUTCDay()] + ' ' + d + ' ' + MONTHS[m - 1].slice(0, 3) + ' ' + y;
+}
+function routeVals(){ const r = S.route; return {start: r.startMode === 'day' ? r.start : '', end: r.endMode === 'day' ? r.end : 'never'}; }
+
+function ask(o){
+  return new Promise(res => {
+    const done = v => { S.sheet = null; render(); res(v); };
+    S.sheet = () => h('div', {class:'sheet-bg', onclick: e => { if (e.target === e.currentTarget) done(false); }},
+      h('div', {class:'sheet'},
+        h('h3', {}, o.title),
+        (o.lines || []).map(l => h('p', {}, l)),
+        h('div', {class:'row', style:'margin-top:16px'},
+          h('button', {class:'grow' + (o.danger ? ' dng' : ''), onclick: () => done(true)}, o.ok),
+          h('button', {class:'sec', onclick: () => done(false)}, 'Cancel'))));
+    render();
+  });
+}
+
+function routeCard(){
+  const r = S.route, v = routeVals(), today = todayKey();
+  const dirty = JSON.stringify(v) !== S.routeSaved;
+  const missing = (r.startMode === 'day' && !r.start) || (r.endMode === 'day' && !r.end);
+  const backwards = v.start && v.end !== 'never' && v.end < v.start;
+  const sum = (v.start ? 'Posting starts on ' + niceDay(v.start) : 'Posting starts as soon as possible') +
+    (v.end === 'never' ? ', and never ends.' : ', and ends on ' + niceDay(v.end) + ' (that day is included).');
+  const card = h('div', {class:'card'},
+    h('b', {}, 'Run dates'),
+    h('div', {class:'mute'}, 'When the automatic posting begins and when it stops. Riyadh time.'),
+    h('label', {}, 'Start'),
+    h('div', {class:'seg'},
+      h('button', {class: r.startMode === 'asap' ? 'on' : '', onclick: () => { r.startMode = 'asap'; render(); }}, 'As soon as possible'),
+      h('button', {class: r.startMode === 'day' ? 'on' : '', onclick: () => { r.startMode = 'day'; if (!r.start) r.start = today; render(); }}, 'On a day')),
+    r.startMode === 'day' && h('input', {type:'date', value:r.start, min:today, onchange: e => { r.start = e.target.value; render(); }}),
+    h('label', {}, 'End'),
+    h('div', {class:'seg'},
+      h('button', {class: r.endMode === 'never' ? 'on' : '', onclick: () => { r.endMode = 'never'; render(); }}, 'Never'),
+      h('button', {class: r.endMode === 'day' ? 'on' : '', onclick: () => { r.endMode = 'day'; if (!r.end) r.end = (v.start && v.start > today) ? v.start : today; render(); }}, 'On a day')),
+    r.endMode === 'day' && h('input', {type:'date', value:r.end, min: (v.start && v.start > today) ? v.start : today, onchange: e => { r.end = e.target.value; render(); }}),
+    h('p', {style:'margin-top:12px;font-weight:600'}, sum),
+    backwards && h('div', {class:'banner bad'}, 'The end day is before the start day.'),
+    h('button', {style:'width:100%;margin-top:6px', disabled: !dirty || missing || backwards, onclick: saveRoute}, missing ? 'Pick the day first' : (dirty ? 'Save dates' : 'Saved')),
+    h('p', {class:'mute', style:'margin-top:10px'}, 'The job never queues a post before the start day or after the end day. Changing the start day does not move posts that are already queued.'));
+  return card;
+}
+async function saveRoute(){
+  const v = routeVals(), trim = v.end !== 'never';
+  let later = 0;
+  if (trim && S.cal.data) later = S.cal.data.posts.filter(p => p.mine && dkey(lt(p.t)) > v.end).length;
+  if (trim){
+    const ok = await ask({
+      title: 'Save the end day?',
+      lines: ['After ' + niceDay(v.end) + ' the job posts nothing new.',
+        'Posts the job already queued on Facebook after that day will be deleted' + (S.cal.data ? ' (' + later + ' in the calendar right now)' : '') + '. Posts you made by hand are not touched.'],
+      ok: later ? 'Save and delete ' + later : 'Save', danger: later > 0});
+    if (!ok) return;
+  }
+  await work('Saving the dates...', async () => {
+    await putFile('start_date.txt', b64text(v.start ? v.start + '\n' : '# no start day: posting starts as soon as possible\n'), 'Set the start day');
+    await putFile('end_date.txt', b64text(v.end === 'never' ? 'never\n' : v.end + '\n'), 'Set the end day');
+    S.routeSaved = JSON.stringify(v);
+  });
+  if (S.routeSaved !== JSON.stringify(v)) return;
+  toast(trim ? 'Dates saved. Removing later posts from Facebook...' : 'Dates saved.');
+  if (trim) runCalendar({action:'trim', after:v.end, expect:later});
+}
+
+/* --- Calendar --- */
+async function fetchCalData(){
+  const t = await readText('scheduled.json', 'data');
+  if (!t) return null;
+  try { return JSON.parse(t); } catch(e){ return null; }
+}
+function calOpen(){
+  const c = S.cal;
+  if (!c.month){ const [y, m] = todayKey().split('-').map(Number); c.month = {y, m: m - 1}; c.day = todayKey(); }
+  (async () => {
+    if (!c.data){ try { c.data = await fetchCalData(); } catch(e){} render(); }
+    const stale = !c.data || (Date.now() - new Date(c.data.fetched_at)) > 180000;
+    if (stale && !c.syncing) runCalendar();
+  })();
+}
+async function recentFailure(t0){
+  try {
+    const runs = (await gh(RP() + '/actions/workflows/calendar.yml/runs?per_page=3')).workflow_runs || [];
+    const bad = runs.find(r => r.status === 'completed' && r.conclusion === 'failure' && new Date(r.created_at).getTime() >= t0 - 90000);
+    return bad ? bad.html_url : '';
+  } catch(e){ return ''; }
+}
+async function runCalendar(o){
+  o = o || {};
+  const c = S.cal, action = o.action || 'refresh';
+  if (c.syncing) return;
+  c.syncing = true; c.error = '';
+  c.msg = action === 'refresh' ? 'Asking Facebook for your scheduled posts... about 30 seconds.' : 'Working on Facebook... this can take a few minutes.';
+  render();
+  const nonce = Math.random().toString(36).slice(2, 10), before = c.data ? c.data.fetched_at : '', t0 = Date.now();
+  let result = null;
+  try {
+    if (action === 'delete') await putFileOn('to_delete.json', b64text(JSON.stringify({nonce, ids:o.ids})), 'Posts to delete', 'data');
+    const inputs = {action, nonce}; if (o.after) inputs.after = o.after;
+    await gh(RP() + '/actions/workflows/calendar.yml/dispatches', {method:'POST', body:{ref:S.defaultBranch, inputs}});
+    const limit = 150000 + (o.expect || 0) * 3000;
+    while (Date.now() - t0 < limit){
+      await sleep(window.__POLL_MS || 5000);
+      let d = null; try { d = await fetchCalData(); } catch(e){}
+      if (d && d.fetched_at !== before && (action === 'refresh' || (d.last_action && d.last_action.nonce === nonce))){ result = d; break; }
+      const fail = await recentFailure(t0);
+      if (fail) throw new Error('The calendar job failed. Open the log to see why: ' + fail);
+    }
+    if (!result) c.error = 'Facebook is taking longer than usual. Tap Refresh in a minute; whatever is still running will finish by itself.';
+  } catch(e){
+    c.error = (e instanceof GhError && e.status === 404 && /workflow|Not Found/i.test(e.message || 'Not Found'))
+      ? 'The calendar job is not in the repository yet. Add the files calendar.yml and calendar_sync.py first.' : friendly(e);
+  }
+  c.syncing = false;
+  if (result){
+    c.data = result;
+    const here = new Set(result.posts.map(p => p.id));
+    for (const id of [...c.sel]) if (!here.has(id)) c.sel.delete(id);
+  }
+  render();
+  if (result && action !== 'refresh'){
+    const a = result.last_action || {};
+    if (a.failed) toast('Deleted ' + (a.deleted || 0) + '. Facebook would not delete ' + a.failed + ': ' + ((a.errors || [])[0] || 'no reason given') + '. They are still scheduled.', true);
+    else if (a.deleted) toast('Deleted ' + a.deleted + ' post' + (a.deleted === 1 ? '' : 's') + ' from Facebook.');
+    else toast('Nothing needed deleting.');
+  }
+}
+function calToggle(id){ const s = S.cal.sel; s.has(id) ? s.delete(id) : s.add(id); render(); }
+function calSelect(list){
+  const s = S.cal.sel, all = list.length && list.every(p => s.has(p.id));
+  list.forEach(p => all ? s.delete(p.id) : s.add(p.id));
+  render();
+}
+async function calDelete(byId){
+  const c = S.cal, posts = [...c.sel].map(id => byId[id]).filter(Boolean);
+  if (!posts.length) return;
+  const job = posts.filter(p => p.mine).length, man = posts.length - job, n = posts.length;
+  const lines = ['This removes ' + (n === 1 ? 'this post' : 'these ' + n + ' posts') + ' from Facebook for good. It cannot be undone.'];
+  if (job && man) lines.push(job + ' made by the job, ' + man + ' made by hand.');
+  if (man) lines.push('Facebook may refuse to delete posts made by hand in Meta Business Suite. Any it refuses stay scheduled, and you will see a message.');
+  const ok = await ask({title: 'Delete ' + n + ' scheduled post' + (n === 1 ? '' : 's') + '?', lines, ok: 'Delete ' + n, danger: true});
+  if (!ok) return;
+  runCalendar({action:'delete', ids: posts.map(p => p.id), expect: n});
+}
+function calendarScreen(){
+  const c = S.cal, box = h('div', {});
+  box.append(h('div', {class:'row', style:'margin:12px 0 4px'},
+    h('div', {class:'grow'}, h('b', {}, 'Scheduled on Facebook'), h('div', {class:'mute'}, c.data ? 'Updated ' + ago(c.data.fetched_at) + ' · Riyadh time' : 'Not loaded yet')),
+    h('button', {class:'sec small', disabled: c.syncing, onclick: () => runCalendar()}, c.syncing ? 'Working...' : 'Refresh')));
+  if (c.syncing) box.append(h('div', {class:'banner info'}, c.msg, h('small', {}, 'You can keep this page open. It updates by itself.')));
+  if (c.error) box.append(h('div', {class:'banner bad'}, 'Could not update', h('small', {}, c.error)));
+  if (!c.data){
+    if (!c.syncing && !c.error) box.append(h('div', {class:'card mute'}, 'Nothing loaded yet. Tap Refresh.'));
+    return box;
+  }
+  const posts = c.data.posts, byDay = {}, byId = {};
+  for (const p of posts){ const k = dkey(lt(p.t)); (byDay[k] = byDay[k] || []).push(p); byId[p.id] = p; }
+  const job = posts.filter(p => p.mine).length;
+  box.append(h('div', {class:'mute', style:'margin:2px 2px 0'}, posts.length + ' scheduled · ' + job + ' made by the job · ' + (posts.length - job) + ' made by hand'));
+  if (posts.length && !posts.some(p => p.app)) box.append(h('div', {class:'banner warn', style:'font-weight:400'}, 'Facebook did not say who made these posts, so they all show as "by hand".'));
+  box.append(h('div', {class:'legend'}, h('span', {}, h('i'), 'Made by the job'), h('span', {}, h('i', {class:'man'}), 'Made by hand')));
+
+  const {y, m} = c.month, today = todayKey();
+  const first = new Date(Date.UTC(y, m, 1)).getUTCDay(), dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  box.append(h('div', {class:'mnav'},
+    h('button', {class:'sec', 'aria-label':'Previous month', onclick: () => { c.month = m ? {y, m: m - 1} : {y: y - 1, m: 11}; render(); }}, '\u2039'),
+    h('b', {}, MONTHS[m] + ' ' + y),
+    h('button', {class:'sec', 'aria-label':'Next month', onclick: () => { c.month = m < 11 ? {y, m: m + 1} : {y: y + 1, m: 0}; render(); }}, '\u203a')));
+  const grid = h('div', {class:'cal'}, WD.map(w => h('div', {class:'dow'}, w)));
+  for (let i = 0; i < first; i++) grid.append(h('div', {class:'cell out'}));
+  const monthPosts = [];
+  for (let d = 1; d <= dim; d++){
+    const key = y + '-' + pad2(m + 1) + '-' + pad2(d), list = byDay[key] || [];
+    monthPosts.push(...list);
+    const jn = list.filter(p => p.mine).length, mn = list.length - jn, picked = list.filter(p => c.sel.has(p.id)).length;
+    grid.append(h('button', {class:'cell' + (key === today ? ' today' : '') + (list.length ? ' has' : '') + (key === c.day ? ' open' : ''),
+        'aria-label': niceDay(key) + ', ' + list.length + ' scheduled', onclick: () => { c.day = key; render(); setTimeout(() => { const e = document.getElementById('daylist'); if (e) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 30); }},
+      h('span', {}, d),
+      h('span', {class:'chips'}, jn ? h('span', {class:'chip'}, jn) : null, mn ? h('span', {class:'chip man'}, mn) : null),
+      picked ? h('span', {class:'tick'}, '\u2713') : null));
+  }
+  box.append(grid);
+  box.append(h('div', {class:'row wrap', style:'margin:10px 0 0'},
+    h('button', {class:'sec small', disabled: !monthPosts.length, onclick: () => calSelect(monthPosts)}, monthPosts.length && monthPosts.every(p => c.sel.has(p.id)) ? 'Unselect this month' : 'Select this month'),
+    h('button', {class:'ghost', onclick: () => { const [ty, tm] = today.split('-').map(Number); c.month = {y: ty, m: tm - 1}; c.day = today; render(); }}, 'Today')));
+
+  if (c.day){
+    const list = (byDay[c.day] || []).slice().sort((a, b) => a.t - b.t);
+    const card = h('div', {class:'card', id:'daylist'},
+      h('div', {class:'row'}, h('b', {class:'grow'}, niceDay(c.day) + ' · ' + list.length),
+        list.length ? h('button', {class:'sec small', onclick: () => calSelect(list)}, list.every(p => c.sel.has(p.id)) ? 'Unselect day' : 'Select day') : null));
+    if (!list.length) card.append(h('p', {class:'mute'}, 'Nothing scheduled on this day.'));
+    for (const p of list){
+      const on = c.sel.has(p.id), d = lt(p.t);
+      card.append(h('div', {class:'prow' + (on ? ' sel' : ''), onclick: () => calToggle(p.id)},
+        h('div', {class:'pbox'}, on ? '\u2713' : ''),
+        p.img ? h('img', {src:p.img, alt:'', referrerpolicy:'no-referrer', loading:'lazy', onerror: e => e.target.remove()}) : null,
+        h('div', {class:'grow'},
+          h('div', {class:'row'}, h('span', {class:'ptime'}, pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes())), h('span', {class:'tag' + (p.mine ? '' : ' man')}, p.mine ? 'Job' : 'By hand')),
+          h('div', {class:'ptxt', dir:'auto'}, p.text || '(photo only)'))));
+    }
+    box.append(card);
+  }
+  if (c.sel.size){
+    box.append(h('div', {style:'height:72px'}));
+    box.append(h('div', {class:'selbar'}, h('b', {}, c.sel.size + ' selected'),
+      h('button', {class:'ghost', onclick: () => { c.sel.clear(); render(); }}, 'Clear'),
+      h('button', {class:'dng small', disabled: c.syncing, onclick: () => calDelete(byId)}, 'Delete')));
+  }
+  return box;
 }
 
 /* --- Status --- */
@@ -616,8 +891,8 @@ function render(){
     app.append(connectScreen());
   } else {
     app.append(h('header', {}, h('h1', {}, 'Wejha poster'), h('small', {}, S.repo.split('/')[1])));
-    app.append({posts: postsScreen, schedule: scheduleScreen, status: statusScreen, settings: settingsScreen}[S.tab]());
-    const tabs = [['posts','Posts'],['schedule','Schedule'],['status','Status'],['settings','Settings']];
+    app.append({posts: postsScreen, schedule: scheduleScreen, calendar: calendarScreen, status: statusScreen, settings: settingsScreen}[S.tab]());
+    const tabs = [['posts','Posts'],['schedule','Plan'],['calendar','Calendar'],['status','Status'],['settings','Settings']];
     app.append(h('nav', {}, tabs.map(([k, t]) => h('button', {class: S.tab === k ? 'on' : '', onclick: () => switchTab(k)}, icon(ICONS[k]), t))));
   }
   if (S.sheet) app.append(S.sheet());
@@ -627,6 +902,7 @@ function render(){
 }
 async function switchTab(k){
   S.tab = k; render(); window.scrollTo(0, 0);
+  if (k === 'calendar') calOpen();
   if (k === 'status') { try { await loadRuns(); render(); } catch(e){ toast(friendly(e), true); } }
 }
 
