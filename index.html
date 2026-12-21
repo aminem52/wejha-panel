@@ -124,6 +124,10 @@ input[type=date]{width:100%;font:inherit;padding:10px 12px;border:1.5px solid va
 const DAYS = [['sun','Sunday'],['mon','Monday'],['tue','Tuesday'],['wed','Wednesday'],['thu','Thursday'],['fri','Friday'],['sat','Saturday']];
 const FILE_DAY_ORDER = ['mon','tue','wed','thu','fri','sat','sun'];
 const SLOTS = ['14:00','17:00','20:00'];
+const CH = {
+  fb: {name:'Facebook', sched:'schedule.txt', start:'start_date.txt', end:'end_date.txt', wf:'post.yml'},
+  wa: {name:'WhatsApp', sched:'wa_schedule.txt', start:'wa_start_date.txt', end:'wa_end_date.txt', wf:'wa_post.yml'}
+};
 const BASE = window.__GH_BASE || 'https://api.github.com';
 const IMG_RE = /^(\d+)(?:[-_]\w+)?\.(jpe?g|png|gif)$/i;
 
@@ -175,9 +179,14 @@ const S = {
   posts: {}, files: [], sched: {}, schedSaved: '',
   runs: [], wfState: '', wfMissing: false,
   route: {startMode:'asap', start:'', endMode:'never', end:''}, routeSaved: '',
+  ch: 'fb',
+  wa: {sched:{}, schedSaved:'', route:{startMode:'asap', start:'', endMode:'never', end:''}, routeSaved:'', times: SLOTS.slice(), runs:[], wfState:'', wfMissing:false},
   cal: {data:null, month:null, day:null, sel:new Set(), syncing:false, msg:'', error:'', opened:false},
   busy: '', sheet: null, toastMsg: null, poll: null
 };
+
+const X = () => S.ch === 'wa' ? S.wa : S;   // everything about the channel being shown (plan, dates, runs)
+const C = () => CH[S.ch];
 
 /* ---------- GitHub API ---------- */
 class GhError extends Error { constructor(status, msg){ super(msg || ('HTTP ' + status)); this.status = status; } }
@@ -280,7 +289,32 @@ function parseSchedule(text){
   }
   return s;
 }
-function serializeSchedule(){
+function parseWaPlan(text){
+  let times = SLOTS.slice();
+  const lines = (text || '').split('\n').map(l => l.split('#')[0].trim()).filter(Boolean);
+  for (const l of lines){
+    const m = l.match(/^times\s*:\s*(.*)$/i);
+    if (m){ const t = m[1].replace(/,/g, ' ').split(/\s+/).filter(x => /^\d{1,2}:\d{2}$/.test(x)); if (t.length) times = t; }
+  }
+  const s = {};
+  DAYS.forEach(([d]) => s[d] = times.map(() => ''));
+  for (const l of lines){
+    if (/^times\s*:/i.test(l)) continue;
+    const i = l.indexOf(':'); if (i < 0) continue;
+    const key = l.slice(0, i).trim().toLowerCase().slice(0, 3);
+    if (!s[key]) continue;
+    const ids = l.slice(i + 1).replace(/,/g, ' ').split(/\s+/).filter(Boolean).map(Number);   // a dash (-) becomes an empty slot
+    s[key] = times.map((_, k) => Number.isFinite(ids[k]) ? ids[k] : '');
+  }
+  return {times, sched: s};
+}
+function serializeSchedule(which){
+  if ((which || S.ch) === 'wa'){
+    const w = S.wa;
+    return '# WhatsApp plan, written by the Wejha poster page. Separate from the Facebook plan.\n# times = the posting times (Riyadh time). Each day has one entry per time: a post number, or a dash (-) for an empty slot.\n' +
+      'times: ' + w.times.join(' ') + '\n' +
+      FILE_DAY_ORDER.map(d => d + ': ' + w.sched[d].map(x => x === '' ? '-' : x).join(' ')).join('\n') + '\n';
+  }
   return '# Weekly plan, written by the Wejha poster page.\n# Three post numbers per day = the 14:00, 17:00 and 20:00 slots (Riyadh time).\n' +
     FILE_DAY_ORDER.map(d => d + ': ' + S.sched[d].join(' ')).join('\n') + '\n';
 }
@@ -292,7 +326,8 @@ async function loadAll(){
   let list = [];
   try { list = await gh(RP() + '/contents/posts'); } catch(e){ if (e.status !== 404) throw e; }
   S.files = Array.isArray(list) ? list.filter(f => f.type === 'file') : [];
-  const [cap, sch, sd, ed] = await Promise.all([readText('posts/captions.txt'), readText('schedule.txt'), readText('start_date.txt'), readText('end_date.txt')]);
+  const [cap, sch, sd, ed, wsch, wsd, wed] = await Promise.all([readText('posts/captions.txt'), readText('schedule.txt'), readText('start_date.txt'), readText('end_date.txt'),
+    readText(CH.wa.sched), readText(CH.wa.start), readText(CH.wa.end)]);
   const parsed = parseCaptions(cap);
   const posts = {};
   const have = new Set(S.files.map(f => f.name));
@@ -308,24 +343,30 @@ async function loadAll(){
   }
   S.posts = posts;
   S.sched = parseSchedule(sch);
-  S.schedSaved = serializeSchedule();
-  const dv = t => (t || '').split('#')[0].trim();
+  S.schedSaved = serializeSchedule('fb');
+  const wp = parseWaPlan(wsch);
+  S.wa.times = wp.times; S.wa.sched = wp.sched; S.wa.schedSaved = serializeSchedule('wa');
+  const dv = t => { for (const l of (t || '').split('\n')){ const x = l.split('#')[0].trim(); if (x) return x; } return ''; };   // first line that is not a comment
   const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v);
   const sv = dv(sd), ev = dv(ed);
-  S.route = {startMode: isDate(sv) ? 'day' : 'asap', start: isDate(sv) ? sv : '', endMode: isDate(ev) ? 'day' : 'never', end: isDate(ev) ? ev : ''};
-  S.routeSaved = JSON.stringify(routeVals());
+  const mk = (a, b) => ({startMode: isDate(a) ? 'day' : 'asap', start: isDate(a) ? a : '', endMode: isDate(b) ? 'day' : 'never', end: isDate(b) ? b : ''});
+  S.route = mk(sv, ev);
+  S.routeSaved = JSON.stringify(routeVals(S.route));
+  S.wa.route = mk(dv(wsd), dv(wed));
+  S.wa.routeSaved = JSON.stringify(routeVals(S.wa.route));
   S.loaded = true;
 }
-async function loadRuns(){
-  S.wfMissing = false;
+async function loadRunsFor(o, wf){
+  o.wfMissing = false;
   try {
-    const wf = await gh(RP() + '/actions/workflows/post.yml');
-    S.wfState = wf.state;
-    S.runs = (await gh(RP() + '/actions/workflows/post.yml/runs?per_page=8')).workflow_runs || [];
+    const w = await gh(RP() + '/actions/workflows/' + wf);
+    o.wfState = w.state;
+    o.runs = (await gh(RP() + '/actions/workflows/' + wf + '/runs?per_page=8')).workflow_runs || [];
   } catch(e){
-    if (e.status === 404){ S.wfMissing = true; S.runs = []; } else throw e;
+    if (e.status === 404){ o.wfMissing = true; o.runs = []; } else throw e;
   }
 }
+async function loadRuns(){ await loadRunsFor(S, CH.fb.wf); await loadRunsFor(S.wa, CH.wa.wf); }
 
 /* ---------- image thumbnails (loaded privately through the token) ---------- */
 const blobCache = new Map();
@@ -362,7 +403,8 @@ async function work(msg, fn){
   catch(e){ console.error(e); toast(friendly(e), true); }
   finally { S.busy = ''; render(); }
 }
-const usedIn = n => { let c = 0; for (const [d] of DAYS) S.sched[d].forEach(x => { if (Number(x) === Number(n)) c++; }); return c; };
+const usedOn = (sched, n) => { let c = 0; for (const [d] of DAYS) (sched[d] || []).forEach(x => { if (x !== '' && Number(x) === Number(n)) c++; }); return c; };
+const usedIn = n => usedOn(S.sched, n) + usedOn(S.wa.sched, n);
 const postNums = () => Object.keys(S.posts).map(Number).sort(sortNum);
 
 /* ---------- screens ---------- */
@@ -408,10 +450,10 @@ function postsScreen(){
   if (!nums.length) box.append(h('div', {class:'card mute'}, 'No posts yet. Tap New post to add your first photo with its caption.'));
   const grid = h('div', {class:'posts'});
   for (const n of nums){
-    const p = S.posts[n], used = usedIn(n);
+    const p = S.posts[n], uf = usedOn(S.sched, n), uw = usedOn(S.wa.sched, n);
     grid.append(h('div', {class:'card post'},
-      h('div', {class:'row'}, h('span', {class:'num grow'}, 'Post ' + n),
-        used ? h('span', {class:'tag'}, used + '× a week') : h('span', {class:'tag warn'}, 'not scheduled'),
+      h('div', {class:'row wrap'}, h('span', {class:'num grow'}, 'Post ' + n),
+        (uf || uw) ? [uf > 0 && h('span', {class:'tag'}, 'Facebook ' + uf + '×'), uw > 0 && h('span', {class:'tag'}, 'WhatsApp ' + uw + '×')] : h('span', {class:'tag warn'}, 'not scheduled'),
         !p.images.length && h('span', {class:'tag warn'}, 'no photo')),
       h('div', {class:'thumbs'}, p.images.length ? p.images.map(thumb) : h('div', {class:'ph empty'}, 'Text only')),
       h('div', {class:'cap', dir:'auto'}, p.caption || '(no caption)'),
@@ -506,7 +548,7 @@ async function savePost(ed){
   });
 }
 async function deletePost(n){
-  if (usedIn(n)){ toast('Post ' + n + ' is in the weekly schedule. Replace it there first.', true); return; }
+  if (usedIn(n)){ toast('Post ' + n + ' is in a weekly plan (Facebook or WhatsApp). Replace it there first.', true); return; }
   if (!confirm('Delete post ' + n + ' and its photos? This cannot be undone.')) return;
   await work('Deleting post ' + n + '...', async () => {
     for (const f of S.posts[n].images) await deleteFile('posts/' + f.name, 'Delete post ' + n);
@@ -518,48 +560,59 @@ async function deletePost(n){
 }
 
 /* --- Schedule --- */
+function chooser(){
+  const set = k => () => { S.ch = k; render(); };
+  return h('div', {class:'seg', style:'margin:12px 0 6px'},
+    h('button', {class: S.ch === 'fb' ? 'on' : '', onclick: set('fb')}, 'Facebook'),
+    h('button', {class: S.ch === 'wa' ? 'on' : '', onclick: set('wa')}, 'WhatsApp'));
+}
 function scheduleScreen(){
-  const nums = postNums();
-  const dirty = serializeSchedule() !== S.schedSaved;
+  const nums = postNums(), o = X(), c = C(), wa = S.ch === 'wa', ts = wa ? S.wa.times : SLOTS;
+  const dirty = serializeSchedule() !== o.schedSaved;
   const box = h('div', {});
+  box.append(chooser());
   box.append(routeCard());
   box.append(h('div', {class:'row', style:'margin:12px 0 4px'},
-    h('div', {class:'grow'}, h('b', {}, 'Weekly plan'), h('div', {class:'mute'}, 'Repeats every week. Times are Riyadh time.')),
+    h('div', {class:'grow'}, h('b', {}, c.name + ' weekly plan'),
+      h('div', {class:'mute'}, wa ? 'Repeats every week. Times are Riyadh time. Choose "No post" to leave a time empty.' : 'Repeats every week. Times are Riyadh time.')),
     h('button', {class:'sec small', onclick: autoFill, disabled: !nums.length}, 'Auto-fill')));
   if (!nums.length){ box.append(h('div', {class:'card mute'}, 'Add your posts first, then arrange them here.')); return box; }
   const card = h('div', {class:'card'});
   for (const [d, label] of DAYS){
-    const dup = S.sched[d].filter(x => x !== '').some((x, i, a) => a.indexOf(x) !== i);
+    const dup = o.sched[d].filter(x => x !== '').some((x, i, a) => a.indexOf(x) !== i);
     const day = h('div', {class:'day'}, h('b', {}, label, dup && h('span', {class:'tag warn', style:'margin-left:8px'}, 'same post twice')));
-    SLOTS.forEach((time, i) => {
-      const sel = h('select', {}, h('option', {value:''}, 'Choose a post...'),
-        nums.map(n => h('option', {value:String(n), selected: Number(S.sched[d][i]) === n}, '#' + n + '  \u2068' + (S.posts[n].caption.replace(/\s+/g, ' ').slice(0, 22) || '(photo only)') + '\u2069')));
+    ts.forEach((time, i) => {
+      const sel = h('select', {}, h('option', {value:''}, wa ? 'No post' : 'Choose a post...'),
+        nums.map(n => h('option', {value:String(n), selected: Number(o.sched[d][i]) === n}, '#' + n + '  \u2068' + (S.posts[n].caption.replace(/\s+/g, ' ').slice(0, 22) || '(photo only)') + '\u2069')));
       sel.setAttribute('dir', 'ltr');
-      sel.value = S.sched[d][i] === '' ? '' : String(S.sched[d][i]);
-      sel.addEventListener('change', () => { S.sched[d][i] = sel.value === '' ? '' : Number(sel.value); render(); });
+      sel.value = o.sched[d][i] === '' ? '' : String(o.sched[d][i]);
+      sel.addEventListener('change', () => { o.sched[d][i] = sel.value === '' ? '' : Number(sel.value); render(); });
       day.append(h('div', {class:'slot'}, h('span', {}, time), h('div', {class:'grow'}, sel)));
     });
     card.append(day);
   }
   box.append(card);
-  const unused = nums.filter(n => !usedIn(n));
-  if (unused.length) box.append(h('div', {class:'banner warn'}, 'Not used yet: post ' + unused.join(', ') + '.'));
-  const incomplete = DAYS.some(([d]) => S.sched[d].some(x => x === ''));
-  box.append(h('button', {style:'width:100%', disabled: !dirty || incomplete, onclick: saveSchedule}, incomplete ? 'Fill every slot to save' : (dirty ? 'Save weekly plan' : 'Saved')));
+  const unused = nums.filter(n => !usedOn(o.sched, n));
+  if (unused.length) box.append(h('div', {class:'banner warn'}, 'Not used yet in the ' + c.name + ' plan: post ' + unused.join(', ') + '.'));
+  const incomplete = !wa && DAYS.some(([d]) => o.sched[d].some(x => x === ''));
+  box.append(h('button', {style:'width:100%', disabled: !dirty || incomplete, onclick: saveSchedule}, incomplete ? 'Fill every slot to save' : (dirty ? 'Save ' + c.name + ' plan' : 'Saved')));
   box.append(h('div', {class:'banner info', style:'margin-top:14px'}, 'When changes take effect',
-    h('small', {}, 'The job keeps the next 4 weeks queued on Facebook. A new plan applies to days that are not queued yet. Posts already queued keep their old content unless you delete them in the Calendar tab.')));
+    h('small', {}, wa
+      ? 'WhatsApp posts are sent at their time itself, nothing is queued ahead. A new plan applies from the next posting time. The Facebook plan is not touched.'
+      : 'The job keeps the next 4 weeks queued on Facebook. A new plan applies to days that are not queued yet. Posts already queued keep their old content unless you delete them in the Calendar tab.')));
   return box;
 }
 function autoFill(){
-  const nums = postNums(); let i = 0;
-  for (const [d] of DAYS) S.sched[d] = SLOTS.map(() => nums[i++ % nums.length]);
+  const nums = postNums(), o = X(), ts = S.ch === 'wa' ? S.wa.times : SLOTS; let i = 0;
+  for (const [d] of DAYS) o.sched[d] = ts.map(() => nums[i++ % nums.length]);
   render();
 }
 async function saveSchedule(){
-  await work('Saving the weekly plan...', async () => {
-    await putFile('schedule.txt', b64text(serializeSchedule()), 'Update weekly plan');
-    S.schedSaved = serializeSchedule();
-    toast('Weekly plan saved.');
+  const o = X(), c = C();
+  await work('Saving the ' + c.name + ' plan...', async () => {
+    await putFile(c.sched, b64text(serializeSchedule()), 'Update ' + c.name + ' plan');
+    o.schedSaved = serializeSchedule();
+    toast(c.name + ' plan saved.');
   });
 }
 
@@ -576,7 +629,7 @@ function niceDay(key){
   const [y, m, d] = key.split('-').map(Number), dt = new Date(Date.UTC(y, m - 1, d));
   return WD[dt.getUTCDay()] + ' ' + d + ' ' + MONTHS[m - 1].slice(0, 3) + ' ' + y;
 }
-function routeVals(){ const r = S.route; return {start: r.startMode === 'day' ? r.start : '', end: r.endMode === 'day' ? r.end : 'never'}; }
+function routeVals(r){ r = r || X().route; return {start: r.startMode === 'day' ? r.start : '', end: r.endMode === 'day' ? r.end : 'never'}; }
 
 function ask(o){
   return new Promise(res => {
@@ -593,15 +646,16 @@ function ask(o){
 }
 
 function routeCard(){
-  const r = S.route, v = routeVals(), today = todayKey();
-  const dirty = JSON.stringify(v) !== S.routeSaved;
+  const o = X(), c = C(), wa = S.ch === 'wa', r = o.route, v = routeVals(r), today = todayKey();
+  const dirty = JSON.stringify(v) !== o.routeSaved;
   const missing = (r.startMode === 'day' && !r.start) || (r.endMode === 'day' && !r.end);
   const backwards = v.start && v.end !== 'never' && v.end < v.start;
   const sum = (v.start ? 'Posting starts on ' + niceDay(v.start) : 'Posting starts as soon as possible') +
     (v.end === 'never' ? ', and never ends.' : ', and ends on ' + niceDay(v.end) + ' (that day is included).');
   const card = h('div', {class:'card'},
-    h('b', {}, 'Run dates'),
-    h('div', {class:'mute'}, 'When the automatic posting begins and when it stops. Riyadh time.'),
+    h('b', {}, c.name + ' run dates'),
+    h('div', {class:'mute'}, wa ? 'When WhatsApp posting begins and when it stops. Riyadh time. To pause it for a while, set Start to the day it should begin again.'
+                               : 'When the automatic posting begins and when it stops. Riyadh time.'),
     h('label', {}, 'Start'),
     h('div', {class:'seg'},
       h('button', {class: r.startMode === 'asap' ? 'on' : '', onclick: () => { r.startMode = 'asap'; render(); }}, 'As soon as possible'),
@@ -615,11 +669,14 @@ function routeCard(){
     h('p', {style:'margin-top:12px;font-weight:600'}, sum),
     backwards && h('div', {class:'banner bad'}, 'The end day is before the start day.'),
     h('button', {style:'width:100%;margin-top:6px', disabled: !dirty || missing || backwards, onclick: saveRoute}, missing ? 'Pick the day first' : (dirty ? 'Save dates' : 'Saved')),
-    h('p', {class:'mute', style:'margin-top:10px'}, 'The job never queues a post before the start day or after the end day. Changing the start day does not move posts that are already queued.'));
+    h('p', {class:'mute', style:'margin-top:10px'}, wa
+      ? 'The WhatsApp job never sends a post before the start day or after the end day. The Facebook dates are separate.'
+      : 'The job never queues a post before the start day or after the end day. Changing the start day does not move posts that are already queued.'));
   return card;
 }
+const nowStamp = () => { const d = lt(Date.now() / 1000); return dkey(d) + 'T' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':00+03:00'; };
 async function saveRoute(){
-  const v = routeVals(), trim = v.end !== 'never';
+  const o = X(), c = C(), wa = S.ch === 'wa', v = routeVals(), trim = !wa && v.end !== 'never';
   let later = 0;
   if (trim && S.cal.data) later = S.cal.data.posts.filter(p => p.mine && dkey(lt(p.t)) > v.end).length;
   if (trim){
@@ -630,12 +687,17 @@ async function saveRoute(){
       ok: later ? 'Save and delete ' + later : 'Save', danger: later > 0});
     if (!ok) return;
   }
+  // WhatsApp: when posting becomes active right now (start day changed to today or earlier), slots that already
+  // passed today must not be reported as missed, so the page stamps the moment.
+  const startChanged = JSON.parse(o.routeSaved).start !== v.start;
+  const stamp = wa && startChanged && (!v.start || v.start <= todayKey());
   await work('Saving the dates...', async () => {
-    await putFile('start_date.txt', b64text(v.start ? v.start + '\n' : '# no start day: posting starts as soon as possible\n'), 'Set the start day');
-    await putFile('end_date.txt', b64text(v.end === 'never' ? 'never\n' : v.end + '\n'), 'Set the end day');
-    S.routeSaved = JSON.stringify(v);
+    await putFile(c.start, b64text(v.start ? v.start + '\n' : '# no start day: posting starts as soon as possible\n'), 'Set the ' + c.name + ' start day');
+    await putFile(c.end, b64text(v.end === 'never' ? 'never\n' : v.end + '\n'), 'Set the ' + c.name + ' end day');
+    if (stamp) await putFile('wa_resume.txt', b64text('# written by the dashboard: WhatsApp posting is active from this moment\n' + nowStamp() + '\n'), 'WhatsApp posting active from now');
+    o.routeSaved = JSON.stringify(v);
   });
-  if (S.routeSaved !== JSON.stringify(v)) return;
+  if (o.routeSaved !== JSON.stringify(v)) return;
   toast(trim ? 'Dates saved. Removing later posts from Facebook...' : 'Dates saved.');
   if (trim) runCalendar({action:'trim', after:v.end, expect:later});
 }
@@ -789,31 +851,36 @@ function calendarScreen(){
 
 /* --- Status --- */
 function statusScreen(){
+  const o = X(), c = C(), wa = S.ch === 'wa';
   const box = h('div', {});
-  if (S.wfMissing){
-    box.append(h('div', {class:'banner bad'}, 'The posting job is not set up yet', h('small', {}, 'The file .github/workflows/post.yml was not found in this repository.')));
+  box.append(chooser());
+  if (o.wfMissing){
+    box.append(h('div', {class:'banner bad'}, 'The ' + c.name + ' job is not set up yet', h('small', {}, 'The file .github/workflows/' + c.wf + ' was not found in this repository.')));
     box.append(h('button', {class:'sec', onclick: refreshRuns}, 'Check again'));
     return box;
   }
-  const last = S.runs[0];
+  const last = o.runs[0];
   let b;
-  if (S.wfState && S.wfState !== 'active') b = h('div', {class:'banner warn'}, 'Posting is paused', h('small', {}, 'Nothing new will be queued until you resume.'));
-  else if (!last) b = h('div', {class:'banner info'}, 'No runs yet', h('small', {}, 'Tap Run now to queue your first posts.'));
+  if (o.wfState && o.wfState !== 'active') b = h('div', {class:'banner warn'}, c.name + ' posting is paused', h('small', {}, wa ? 'Nothing will be sent to WhatsApp until you resume.' : 'Nothing new will be queued until you resume.'));
+  else if (!last) b = h('div', {class:'banner info'}, 'No runs yet', h('small', {}, wa ? 'The job wakes up by itself every 30 minutes (09:00 to 23:30). Tap Run now to check right away.' : 'Tap Run now to queue your first posts.'));
   else if (last.status !== 'completed') b = h('div', {class:'banner info'}, 'Running now...', h('small', {}, 'Started ' + ago(last.created_at) + '.'));
   else if (last.conclusion === 'success'){
     const hrs = (Date.now() - new Date(last.updated_at)) / 36e5;
-    b = hrs > 40 ? h('div', {class:'banner warn'}, 'No run for over a day', h('small', {}, 'GitHub can be late. Tap Run now to be safe.'))
+    b = hrs > (wa ? 26 : 40) ? h('div', {class:'banner warn'}, 'No run for over a day', h('small', {}, 'GitHub can be late. Tap Run now to be safe.'))
                  : h('div', {class:'banner ok'}, 'Running normally', h('small', {}, 'Last run finished ' + ago(last.updated_at) + '.'));
-  } else b = h('div', {class:'banner bad'}, 'The last run failed', h('small', {}, ago(last.updated_at) + '. Tap Run now. If it fails again, open its log below, or check the Facebook token under Settings.'));
+  } else b = h('div', {class:'banner bad'}, 'The last run failed', h('small', {}, ago(last.updated_at) + (wa
+    ? '. Open its log below to see why. Common causes: the number is not linked in Whapi, or a post could not be sent.'
+    : '. Tap Run now. If it fails again, open its log below, or check the Facebook token under Settings.')));
   box.append(b);
   box.append(h('div', {class:'row wrap', style:'margin:6px 0'},
     h('button', {class:'grow', onclick: runNow}, 'Run now'),
-    h('button', {class:'sec', onclick: toggleWf}, S.wfState === 'active' ? 'Pause' : 'Resume'),
+    h('button', {class:'sec', onclick: toggleWf}, o.wfState === 'active' ? 'Pause' : 'Resume'),
     h('button', {class:'ghost', onclick: refreshRuns}, 'Refresh')));
+  if (wa) box.append(h('div', {class:'mute'}, 'Run now sends anything that is due right now. Pause stops WhatsApp only; Facebook keeps going.'));
   box.append(h('h2', {}, 'Recent runs'));
   const card = h('div', {class:'card'});
-  if (!S.runs.length) card.append(h('div', {class:'mute'}, 'Nothing yet.'));
-  for (const r of S.runs){
+  if (!o.runs.length) card.append(h('div', {class:'mute'}, 'Nothing yet.'));
+  for (const r of o.runs){
     const state = r.status !== 'completed' ? ['r', 'Running'] : r.conclusion === 'success' ? ['s', 'Succeeded'] : r.conclusion === 'cancelled' ? ['', 'Cancelled'] : ['f', 'Failed'];
     card.append(h('div', {class:'run'}, h('span', {class:'dot ' + state[0]}),
       h('div', {class:'grow'}, h('b', {}, state[1]), h('div', {class:'mute'}, ago(r.created_at) + ' · ' + (r.event === 'schedule' ? 'automatic' : 'by hand'))),
@@ -824,8 +891,9 @@ function statusScreen(){
 }
 async function refreshRuns(){ await work('Refreshing...', loadRuns); }
 async function runNow(){
+  const c = C(), wa = S.ch === 'wa';
   await work('Starting the job...', async () => {
-    await gh(RP() + '/actions/workflows/post.yml/dispatches', {method:'POST', body:{ref: S.defaultBranch}});
+    await gh(RP() + '/actions/workflows/' + c.wf + '/dispatches', {method:'POST', body: Object.assign({ref: S.defaultBranch}, wa ? {inputs:{mode:'normal'}} : {})});
   });
   toast('Started. This takes a minute or two.');
   startPoll();
@@ -836,14 +904,16 @@ function startPoll(){
     n++;
     try { await loadRuns(); } catch(e){}
     if (S.tab === 'status') render();
-    if (n > 30 || (S.runs[0] && S.runs[0].status === 'completed' && n > 2)) clearInterval(S.poll);
+    if (n > 30 || (X().runs[0] && X().runs[0].status === 'completed' && n > 2)) clearInterval(S.poll);
   }, 5000);
 }
 async function toggleWf(){
-  const on = S.wfState === 'active';
-  if (on && !confirm('Pause posting? New posts will stop being queued until you resume.')) return;
+  const o = X(), c = C(), wa = S.ch === 'wa', on = o.wfState === 'active';
+  if (on && !confirm('Pause ' + c.name + ' posting? ' + (wa ? 'Nothing will be sent to WhatsApp until you resume.' : 'New posts will stop being queued until you resume.'))) return;
   await work(on ? 'Pausing...' : 'Resuming...', async () => {
-    await gh(RP() + '/actions/workflows/post.yml/' + (on ? 'disable' : 'enable'), {method:'PUT'});
+    // resuming WhatsApp: stamp the moment, so the time it was paused is not reported as missed posts
+    if (wa && !on) await putFile('wa_resume.txt', b64text('# written by the dashboard: WhatsApp posting was resumed at this moment\n' + nowStamp() + '\n'), 'Resume WhatsApp posting');
+    await gh(RP() + '/actions/workflows/' + c.wf + '/' + (on ? 'disable' : 'enable'), {method:'PUT'});
     await loadRuns();
   });
 }
